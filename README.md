@@ -2,7 +2,7 @@
 
 Check your Android phone's battery from the Noctalia bar. Open the NectarLink panel to read notifications and recent activity, send SMS, manage calls, browse photos, or launch supported phone apps.
 
-The plugin uses the official [NectarLink](https://github.com/thtbee/nectarlink) desktop app. Full functionality requires [local API level 2](https://github.com/thtbee/nectarlink/blob/main/docs/api.md#api-level).
+This version of the plugin uses the official [NectarLink](https://github.com/thtbee/nectarlink) desktop app. Full functionality requires [local API level 2](https://github.com/thtbee/nectarlink/blob/main/docs/api.md#api-level) on `/v1`, introduced in the 0.1.7 release series. No Desktop fork is required.
 
 ![NectarLink panel](nectarlink/screenshot.webp)
 
@@ -10,14 +10,13 @@ The plugin uses the official [NectarLink](https://github.com/thtbee/nectarlink) 
 
 You need **Noctalia 5.2.0 or later** and an Android phone paired with NectarLink. No custom Android build is required.
 
-1. Choose a Linux build with local API level 2 from the [official releases](https://github.com/thtbee/nectarlink/releases). Start the desktop app, pair your phone, and enable **Local automation API** under **Settings → Connection**. Run NectarLink and Noctalia as the same user.
-2. In Noctalia, open **Settings → Plugins → Sources → Add source**, choose **Git**, and enter `https://github.com/vladikchi/nectarlink-plugins`. This is a custom source, not part of Noctalia's default catalog.
-3. In the **Plugin Store**, find **NectarLink**, add it, and make sure it is enabled.
-4. In Noctalia settings, open **Panels**, select your panel, and open **Widgets**. Add the NectarLink widget (`vladikchi/nectarlink:phone`), then click it on the bar to open the plugin panel.
+1. Install a Linux desktop build with local API level 2. Use the [official Canary](https://github.com/thtbee/nectarlink/releases/tag/canary) until a compatible [stable release](https://github.com/thtbee/nectarlink/releases/latest) is available. Start NectarLink, pair your phone, and enable **Local automation API** under **Settings → Connection**. Run NectarLink and Noctalia as the same user.
+2. In Noctalia, open **Settings → Plugins → Plugin Store**, find **NectarLink** in the built-in **community** source, and enable it. If the store page still asks for the Desktop fork, the update for the official API has not reached that source yet.
+3. In Noctalia settings, open **Panels**, select your bar, and open **Widgets**. Add the NectarLink widget (`vladikchi/nectarlink:phone`), then click it to open the plugin panel.
 
 If **Open application** cannot find NectarLink, set **NectarLink executable** to the absolute path of the AppImage or `nectarlink-desktop` binary.
 
-To show notifications, messages, call history or photos, enable **Notifications and messages** under **Local automation API**. Older desktop builds can still show basic device and activity information.
+To show notifications, messages, call history or photos, enable **Notifications and messages** under **Local automation API**. With the updated plugin, stable Desktop `v0.1.6` can still show basic device and activity information, but does not support the level 2 features.
 
 ## What you can do from the panel
 
@@ -36,6 +35,7 @@ With the desktop API that advertises `pageCacheV2`, returning to Messages, Photo
 
 - **No connection to the app:** make sure NectarLink is running, its local API is enabled, and both programs run as the same user. The plugin looks for the API file in the default profile at `~/.local/share/Nectarlink/`.
 - **Phone is missing:** check pairing and connectivity in NectarLink. Use **Check connection** on the setup screen or **Refresh** on **Home** to update the panel without taking any action on the phone.
+- **API feature unavailable:** check that the running Desktop build provides local API level 2. If you have just upgraded, restart Desktop and refresh the panel.
 - **Notifications, messages, calls or photos are unavailable:** check the desktop privacy toggle and Android permissions. Apps hidden in NectarLink stay hidden from the plugin on desktop builds that report notification rules.
 - **Phone is visible but an action is unavailable:** check Android permissions and whether your phone supports that feature.
 

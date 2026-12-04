@@ -17,14 +17,16 @@ Check your Android phone's battery from the Noctalia bar. Open the NectarLink pa
 ## Requirements
 
 - Noctalia 5.2.0 or later.
-- Official `nectarlink-desktop` with [local API level 2](https://github.com/thtbee/nectarlink/blob/main/docs/api.md#api-level) for the full panel. Use **Linux packages** to open the [official releases](https://github.com/thtbee/nectarlink/releases). Older builds can still show basic device and activity information. Run the app and Noctalia as the same user and use NectarLink's default data directory. If you use an AppImage, make it executable and set **NectarLink executable** to its absolute path.
+- Official `nectarlink-desktop` with [local API level 2](https://github.com/thtbee/nectarlink/blob/main/docs/api.md#api-level) on `/v1` for the full panel. Level 2 was introduced in the 0.1.7 release series. Use the [official Canary](https://github.com/thtbee/nectarlink/releases/tag/canary) until a compatible [stable release](https://github.com/thtbee/nectarlink/releases/latest) is available. Desktop `v0.1.6` can still show basic device and activity information. No Desktop fork is required.
 - `xdg-open` on Noctalia's `PATH` for the **Linux packages** button.
 - The official NectarLink Android app paired with Desktop. Available actions depend on the Android app version and the permissions you grant.
+
+Run Desktop and Noctalia as the same user and use NectarLink's default data directory. If you use an AppImage, make it executable and set **NectarLink executable** to its absolute path.
 
 ## Usage
 
 1. Start the desktop app. Under **Settings → Connection**, turn on **Local automation API**. To let the plugin read notifications, messages, call history and photos, turn on **Notifications and messages**.
-2. Enable **NectarLink** under **Settings → Plugins**. If you're using the standalone Git repository, [add it as a source first](https://github.com/vladikchi/nectarlink-plugins#installation). The `connection` service starts when the plugin is enabled.
+2. In Noctalia, open **Settings → Plugins → Plugin Store**, find **NectarLink** in the built-in **community** source, and enable it. The `connection` service starts automatically.
 3. In **Settings → Panels**, select your bar, open **Widgets**, and add the NectarLink `phone` widget. It shows the first online phone's battery. Left- or right-click the widget to open the `controls` panel.
 4. Select a phone on **Home** to see its battery, notifications, and recent activity. You can ring the phone, change supported phone settings, or start screen mirroring, webcam, audio, and remote keyboard sessions. Use **Messages** for SMS and replies to supported notifications, **Calls** for call history and dialing, **Photos** for albums and originals, **Apps** to open supported phone apps, and **Deck** for tiles you've set up in NectarLink.
 
@@ -35,6 +37,8 @@ noctalia msg panel-toggle vladikchi/nectarlink:controls
 ```
 
 If the panel can't connect, make sure the desktop app is running and its local API is enabled. Use **Check connection** on the setup screen or **Refresh** on **Home** to check again. If your phone is missing, check pairing in the desktop app.
+
+If the panel shows **API feature unavailable**, check that the running Desktop build provides local API level 2. After an upgrade, restart Desktop and refresh the panel. If only private data is unavailable, check **Notifications and messages** in Desktop and the relevant permissions on Android.
 
 ## Settings
 
