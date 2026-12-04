@@ -17,6 +17,7 @@ panel = {
   end,
 }
 local fixture = {
+  extendedApi = true,
   state = "ready",
   devices = {
     {

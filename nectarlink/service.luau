@@ -85,6 +85,22 @@ local function canTransfer()
   return #snapshot.devices == 1 and onlineDevice(snapshot.devices[1].id)
 end
 local pages
+local function cancelNotifications()
+  requests.notifications.generation = requests.notifications.generation + 1
+  requests.notifications.pending = false
+end
+
+local function privateDenied()
+  -- A devices reply already in flight may still report the old permission.
+  requests.devices.generation = requests.devices.generation + 1
+  requests.devices.pending = false
+  cancelNotifications()
+  snapshot.privateMessages = false
+  snapshot.privateReadEpoch, snapshot.notificationPolicy = nil, nil
+  snapshot.notifications, snapshot.notificationsState = {}, "offline"
+  if not snapshot.messagesDenied then pages.revokePrivate(true) end
+end
+
 local api = require("./service/api.luau").new(function(reason)
   -- Old callbacks will be discarded. Release pending/busy immediately so new
   -- reads do not wait for their timeout. Never replay an action.
@@ -130,7 +146,8 @@ pages = require("./service/pages.luau").new(
   api,
   publish,
   onlineDevice,
-  limits
+  limits,
+  privateDenied
 )
 local geometry = require("./ui/components.luau").layout
 local warmup = require("./service/warmup.luau").new(pages, snapshot, visibility, onlineDevice, geometry)
@@ -196,30 +213,37 @@ local function pollNotifications(warm)
   requests.notifications.started = clock.ticks
   requests.notifications.generation = requests.notifications.generation + 1
   local requestGeneration = requests.notifications.generation
-  request("/v1/notifications", nil, function(ok, status, data)
+  request("/v1/notifications?limit=100", nil, function(ok, status, data)
     if requestGeneration ~= requests.notifications.generation then
       return
     end
     requests.notifications.pending = false
+    if status == 403 and type(data) == "table" and data.error == "not_allowed" then
+      privateDenied()
+      publish()
+      return
+    end
     snapshot.notificationsState = ok and data and type(data.notifications) == "table" and "ready"
       or (status == 404 and "unsupported" or "offline")
     snapshot.notifications = {}
     if snapshot.notificationsState == "ready" then
       for _, item in ipairs(data.notifications) do
+        local key = type(item) == "table" and (item.key or item.id)
         if
           type(item) == "table"
           and type(item.deviceId) == "string"
-          and type(item.key) == "string"
+          and type(key) == "string"
           and access.allowsScope(snapshot.notificationPolicy, item.appScope)
         then
           table.insert(snapshot.notifications, {
             deviceId = item.deviceId,
-            key = item.key,
+            key = key,
             appName = item.appName,
             appScope = item.appScope,
             title = item.title,
             text = item.text,
-            timestamp = type(item.timestamp) == "number" and item.timestamp or nil,
+            timestamp = type(item.timestampMs) == "number" and item.timestampMs
+              or (type(item.timestamp) == "number" and item.timestamp * 1000 or nil),
           })
         end
       end
@@ -230,7 +254,8 @@ end
 
 local function pollSessions(warm)
   if
-    (not homeActive() and not requests.sessions.refreshing and not warm)
+    not snapshot.extendedApi
+    or (not homeActive() and not requests.sessions.refreshing and not warm)
     or requests.sessions.pending
   then
     return
@@ -310,39 +335,30 @@ local function acceptDeviceList(devices)
   end
 end
 
-local function cancelNotifications()
-  requests.notifications.generation = requests.notifications.generation + 1
-  requests.notifications.pending = false
-end
-
 local function acceptPrivateAccess(data)
   local previousPrivate, previousEpoch = snapshot.privateMessages, snapshot.privateReadEpoch
   snapshot.privateMessages = data.privateMessages
+  if snapshot.extendedApi then snapshot.privateMessages = data.privateMessages == true end
   snapshot.privateReadEpoch = type(data.privateReadEpoch) == "string" and data.privateReadEpoch or nil
-  if data.privateMessages == false then
-    if previousPrivate ~= false then
-      cancelNotifications()
-      snapshot.notifications, snapshot.notificationsState = {}, "offline"
-    end
-    snapshot.notificationPolicy = nil
-    if not snapshot.messagesDenied then pages.deny(nil, "messages", "private_api_disabled") end
+  if snapshot.privateMessages == false then
+    if previousPrivate ~= false or not snapshot.messagesDenied then privateDenied() end
     return
-  end
-  if previousPrivate == false and data.privateMessages == true then
-    pages.allowPrivate()
-    warmup.rearm("messages")
-  elseif previousEpoch and snapshot.privateReadEpoch and previousEpoch ~= snapshot.privateReadEpoch then
-    -- Off and on between polls is still a confirmed revocation.
-    cancelNotifications()
-    snapshot.notifications, snapshot.notificationsState = {}, nil
-    pages.revokePrivate()
-    pages.allowPrivate()
-    warmup.rearm("messages")
   end
   local policy = access.policy(data.notificationPolicy)
   local previous = snapshot.notificationPolicy
+  local previousInstance = previous and policy and previous.instance ~= policy.instance
+  if previousInstance or (previousEpoch and snapshot.privateReadEpoch and previousEpoch ~= snapshot.privateReadEpoch) then
+    -- Off and on between polls, or another Desktop process using the same token.
+    cancelNotifications()
+    snapshot.notifications, snapshot.notificationsState = {}, nil
+    pages.revokePrivate()
+  end
+  if previousPrivate == false or previousInstance or previousEpoch ~= snapshot.privateReadEpoch then
+    pages.allowPrivate()
+    warmup.rearm("messages")
+    warmup.rearm("photos")
+  end
   if not access.policyChanged(previous, policy) then return end
-  local previousInstance = previous and previous.instance ~= policy.instance
   snapshot.notificationPolicy = policy
   cancelNotifications()
   local kept = {}
@@ -405,8 +421,20 @@ local function poll()
       local waitForDevices = data.devicesReady == false
         or (data.devicesReady == nil and next(knownDevices) ~= nil and #data.devices == 0 and not legacyEmpty)
       legacyEmpty = data.devicesReady == nil and #data.devices == 0
-      snapshot.localMessageThreads = data.localMessageThreads == true
-      snapshot.pageCacheV2 = data.pageCacheV2 == true
+      local extended = type(data.api) == "number" and data.api >= 2 and data.api % 1 == 0
+      if snapshot.extendedApi ~= nil and snapshot.extendedApi ~= extended then
+        resetPages()
+        cancelNotifications()
+        snapshot.notifications, snapshot.notificationsState = {}, nil
+        snapshot.privateReadEpoch, snapshot.notificationPolicy = nil, nil
+        requests.sessions.generation = requests.sessions.generation + 1
+        requests.sessions.pending = false
+        requests.sessions.refreshing = false
+        snapshot.sessions, snapshot.sessionsState, snapshot.sessionBusy = {}, nil, false
+      end
+      snapshot.extendedApi = extended
+      snapshot.localMessageThreads = extended and data.localMessageThreads == true
+      snapshot.pageCacheV2 = extended and data.pageCacheV2 == true
       acceptPrivateAccess(data)
       if waitForDevices then
         snapshot.state, snapshot.error, snapshot.devices = "offline", nil, {}
@@ -476,6 +504,7 @@ local commandHandlers =
     poll = poll,
     pollSessions = pollSessions,
     sessionKinds = sessionKinds,
+    privateDenied = privateDenied,
   })
 local handlePageAction = commandHandlers.handlePageAction
 local handleSessionCommand = commandHandlers.handleSessionCommand
@@ -563,9 +592,8 @@ noctalia.state.watch("nl.command", function(raw)
     pollSessions()
   elseif cmd.action == "open" then
     launch(nil)
-  elseif cmd.action == "open_fork" then
-    -- Open the versioned release page, not a script or a download.
-    local url = "https://github.com/vladikchi/nectarlink-noctalia/releases/tag/v0.1.6-nightly.12%2Bnoctalia"
+  elseif cmd.action == "open_releases" then
+    local url = "https://github.com/thtbee/nectarlink/releases"
     if not noctalia.runAsync({ "xdg-open", url }) then
       noctalia.notifyError(
         "NectarLink",

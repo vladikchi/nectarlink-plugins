@@ -132,7 +132,7 @@ function M.render(context, width, model, components, actions)
   local screen = components.activeSession(context.session, "screen")
   local webcam = components.activeSession(context.session, "webcam")
   local ringing = phone and phone.ringing == true
-  local ringKnown = phone and type(phone.ringing) == "boolean"
+  local ringKnown = snapshot.extendedApi and phone and type(phone.ringing) == "boolean"
   local transfer = online and #snapshot.devices == 1
   local transferReason = not online and context.unavailable or noctalia.tr("home.select_recipient")
   local ringReason = not online and context.unavailable
@@ -175,8 +175,9 @@ function M.render(context, width, model, components, actions)
       key = "camera", icon = "camera", command = "camera", device = id,
       title = noctalia.tr(snapshot.cameraBusy and "common.starting" or "home.camera"),
       caption = noctalia.tr("home.camera_caption"),
-      tooltip = not online and context.unavailable or noctalia.tr("home.camera_hint"),
-      enabled = online and not snapshot.cameraBusy,
+      tooltip = not online and context.unavailable
+        or noctalia.tr(snapshot.extendedApi and "home.camera_hint" or "home.update_app"),
+      enabled = online and snapshot.extendedApi and not snapshot.cameraBusy,
     },
     {
       key = "webcam", icon = "video", command = "session",

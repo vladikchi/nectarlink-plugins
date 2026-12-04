@@ -150,7 +150,8 @@ local function loadPage(force)
 end
 
 local function sectionDenied(snapshot, page, device)
-  return (page == "messages" and snapshot.messagesDenied == true)
+  return (access.privatePage(page) and snapshot.privateMessages == false)
+    or (page == "messages" and snapshot.messagesDenied == true)
     or (page and device and snapshot.deniedPages and snapshot.deniedPages[page .. ":" .. device] == true)
 end
 
@@ -259,6 +260,7 @@ local function bindAction(channel, device)
       or model.actionAttempts[channel] ~= attempt or actionBusy(channel) then return false end
     local phone = onlinePhone(device)
     if channel == "page" then
+      if payload.action == "photo" and sectionDenied(model.snapshot, "photos", device) then return false end
       if payload.action ~= "deck" and not phone then return false end
       -- The API still needs this explicit-intent flag; it does not imply a dialog.
       payload.confirm = true
@@ -476,8 +478,8 @@ local function acceptSnapshot(raw)
     or (sectionDenied(value, model.page, model.selected) and not sectionDenied(before, model.page, model.selected))
   then
     resetPage()
-  elseif sectionDenied(before, model.page, model.selected)
-    and not sectionDenied(value, model.page, model.selected)
+  elseif before.extendedApi ~= value.extendedApi
+    or (sectionDenied(before, model.page, model.selected) and not sectionDenied(value, model.page, model.selected))
   then
     model.pageRequested = false
   elseif model.page == "messages" and model.selected and revoked("sms", model.selected) then

@@ -7,6 +7,6 @@ plugin_api = 32
 author = "vladikchi"
 license = "GPL-3.0-or-later"
 icon = "device-mobile"
-description = "Phone messages, calls, photos and controls through the NectarLink extended-API fork"
+description = "Phone messages, calls, photos and controls through the NectarLink local API"
 tags = ["bar", "panel", "service", "network"]
 dependencies = ["nectarlink-desktop", "xdg-open"]
