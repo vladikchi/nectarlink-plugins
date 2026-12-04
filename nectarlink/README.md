@@ -10,14 +10,14 @@ Check your Android phone's battery from the Noctalia bar. Open the NectarLink pa
 | --- | --- |
 | ID | `vladikchi/nectarlink` |
 | Entries | Bar widget: `phone`; panel: `controls`; service: `connection` |
-| Version | `0.18.1` |
+| Version | `1.0.0` |
 | Plugin API | `32` |
 | License | [GPL-3.0-or-later](LICENSE) |
 
 ## Requirements
 
 - Noctalia 5.2.0 or later.
-- Official `nectarlink-desktop` with [local API level 2](https://github.com/thtbee/nectarlink/blob/main/docs/api.md#api-level) on `/v1` for the full panel. Level 2 was introduced in the 0.1.7 release series. Use the [official Canary](https://github.com/thtbee/nectarlink/releases/tag/canary) until a compatible [stable release](https://github.com/thtbee/nectarlink/releases/latest) is available. Desktop `v0.1.6` can still show basic device and activity information. No Desktop fork is required.
+- Official `nectarlink-desktop` 0.1.7 or later for [local API level 2](https://github.com/thtbee/nectarlink/blob/main/docs/api.md#api-level) on `/v1`. Choose the Linux AppImage, `.deb`, or `.rpm` from the [latest stable release](https://github.com/thtbee/nectarlink/releases/latest), or from the [official Canary](https://github.com/thtbee/nectarlink/releases/tag/canary) if stable is still `v0.1.6`. Desktop `v0.1.6` can still show basic device and activity information.
 - `xdg-open` on Noctalia's `PATH` for the **Linux packages** button.
 - The official NectarLink Android app paired with Desktop. Available actions depend on the Android app version and the permissions you grant.
 

@@ -379,6 +379,10 @@ assert(latest.messagesDenied and actions == 1)
 privateMessages = true
 devices[1].smsAllowed = true
 command("refresh")
+page("photos", "after-grant")
+assert(latest.page.status == "loading" and latest.page.data == nil, "grant must not revive revoked photos")
+assert(reply("photos", { items = { { id = "a" }, { id = "b" } } }).body.photo_rows_only)
+reply("photos", { items = { { id = "b", thumbnailPath = "/cached/two" } } })
 page("messages", "mixed", { limit = 7, force = true })
 reply("messages", { items = { { id = "chat:allowed", kind = "chat" } } })
 local mixed = { items = { { id = "sms-kept", kind = "sms" }, { id = "chat:allowed", kind = "chat" } } }

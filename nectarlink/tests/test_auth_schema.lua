@@ -171,6 +171,8 @@ assert(publishes == published and latest.typeSent == nil)
 cmd("visible", { open = true, page = "home" })
 cmd("refresh") -- Must start a new devices request immediately, not after a 30s timeout.
 reply(take("/v1/devices"), devices)
+update() -- Sessions are polled once level 2 is confirmed for the new credentials.
+reply(take("/v1/devices"), devices)
 reply(take("/v1/sessions"), sessions)
 cmd("type_text", "new explicit text")
 local newType = take("/v1/type")
