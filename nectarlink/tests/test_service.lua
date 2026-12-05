@@ -1,7 +1,7 @@
 -- Actual service in system Lua; mock transport/processes, never real credentials.
 dofile("tests/test_runtime.lua")
 local watchers, requests, config, latest, launches = {}, {}, {}, nil, 0
-local notices, lastLaunch = {}, nil
+local notices, lastLaunch, intent = {}, nil, nil
 local function copy(t)
   if type(t) ~= "table" then
     return t
@@ -28,6 +28,7 @@ noctalia = {
     end,
   },
   state = {
+    get = function(key) assert(key == "nl.transferIntent") return intent end,
     watch = function(k, cb)
       watchers[k] = cb
     end,
@@ -406,7 +407,7 @@ local beforeHandoff = launches
 command("files_after_close", "other", false)
 assert(launches == beforeHandoff)
 command("files_after_close", "one", false)
-assert(launches == beforeHandoff + 1 and lastLaunch[3] == "send-files")
+assert(launches == beforeHandoff, "a handoff from an old panel must never send an unaddressed command")
 print(
   "PASS: service privacy/preferences, sessions, wire flags, action receipts, stale replies and no automatic retry"
 )
@@ -431,3 +432,18 @@ command("page_action", "one", { action = "deck", id = "test", request_id = strin
 for _, job in ipairs(requests) do
   assert(job.req.method == "GET" and not job.req.url:find("/v1/sessions", 1, true))
 end
+respond("/v1/devices", { devices = { phone } })
+for _, action in ipairs({ "files", "clipboard" }) do
+  intent = string.rep(action == "files" and "a" or "b", 32)
+  local before = launches
+  command(action == "files" and "files_after_close" or "clipboard", "one",
+    { action = action, request_id = intent, addressed = false, epoch = latest.cacheEpoch or 0 })
+  assert(launches == before)
+  respond("/v1/devices", { devices = { phone } })
+  assert(launches == before + 1 and lastLaunch[3] == "send-" .. action)
+end
+intent = string.rep("c", 32)
+command("clipboard", "one", { action = "clipboard", request_id = intent, addressed = false, epoch = latest.cacheEpoch or 0 })
+local before = launches
+respond("/v1/devices", { devices = { phone, { id = "second", online = false } } })
+assert(launches == before, "a second pairing even offline must block the old shortcut")

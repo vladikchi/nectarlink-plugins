@@ -81,10 +81,7 @@ local function onlineDevice(id)
   return false
 end
 
-local function canTransfer()
-  return #snapshot.devices == 1 and onlineDevice(snapshot.devices[1].id)
-end
-local pages
+local pages, transfers
 local function cancelNotifications()
   requests.notifications.generation = requests.notifications.generation + 1
   requests.notifications.pending = false
@@ -133,6 +130,7 @@ local api = require("./service/api.luau").new(function(reason)
   snapshot.state = reason == "auth_changed" and "offline" or "unconfigured"
   snapshot.error = reason
   snapshot.devices = {}
+  if transfers.reset() then uncertain = true end
   pages.reset()
   publish()
   if uncertain then
@@ -470,6 +468,7 @@ local function poll()
       requests.controls.refreshing = false
       snapshot.controlBusy = false
     end
+    transfers.observe()
     publish()
   end, config)
 end
@@ -494,6 +493,7 @@ local function launch(task)
     noctalia.notifyError("NectarLink", noctalia.tr("notifications.launch_failed"))
   end
 end
+transfers = require("./service/transfers.luau").new(snapshot, api, clock, limits, publish, launch)
 local commandHandlers =
   require("./service/actions.luau").new(snapshot, requests, clock, visibility, {
     request = request,
@@ -564,7 +564,7 @@ noctalia.state.watch("nl.command", function(raw)
     if visibility.open then
       visibility.section = type(cmd.value) == "table" and cmd.value.page or "home"
     end
-    poll()
+    if not fileHandoff then poll() end
     if not visibility.open then
       visibility.activePage, visibility.threads = nil, nil
       pages.cancelInactiveRefreshes()
@@ -582,10 +582,14 @@ noctalia.state.watch("nl.command", function(raw)
       pollTimeline()
       pollNotifications()
       pollSessions()
-    elseif fileHandoff and canTransfer() and snapshot.devices[1].id == cmd.device then
-      launch("send-files")
+    elseif fileHandoff then
+      transfers.start(cmd, true)
     end
   elseif cmd.action == "refresh" then
+    if snapshot.filePickerUnavailable then
+      snapshot.filePickerUnavailable = nil
+      publish()
+    end
     poll()
     pollTimeline()
     pollNotifications()
@@ -605,8 +609,8 @@ noctalia.state.watch("nl.command", function(raw)
     end
   elseif cmd.action == "timeline" then
     launch("open-timeline")
-  elseif cmd.action == "clipboard" and canTransfer() then
-    launch("send-clipboard")
+  elseif cmd.action == "clipboard" then
+    transfers.start(cmd, false)
   elseif cmd.action == "session" and type(cmd.value) == "table" then
     handleSessionCommand(cmd)
   elseif cmd.action == "type_text" and type(cmd.value) == "string" then
@@ -646,6 +650,7 @@ function update()
     end
   end
   pages.expire()
+  transfers.expire()
   if snapshot.pageActionBusy and clock.ticks - requests.actions.started >= limits.timeoutTicks then
     requests.actions.generation = requests.actions.generation + 1
     snapshot.pageActionBusy = false

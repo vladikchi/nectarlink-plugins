@@ -22,7 +22,7 @@ To show notifications, messages, call history or photos, enable **Notifications 
 
 - **Home:** select a phone, check its battery, read notifications, and see recent activity. Ring the phone to find it, use the flashlight or Do Not Disturb, and manage Wi-Fi, Bluetooth, hotspot, and ringer mode.
 - **Screen, camera, and audio:** mirror the phone's screen on your PC, open its camera to take a photo, or use it as a webcam. Play phone audio on the PC or use the phone as a PC speaker. You can also open supported video from the PC on the phone.
-- **Typing and sharing:** type on the phone with your PC keyboard, or open NectarLink's file and clipboard sharing tools. These sharing shortcuts require a single paired phone, and it must be online.
+- **Typing and sharing:** type on your phone from your PC, send clipboard text in one click, or select multiple files to send to the selected device.
 - **Messages and calls:** read SMS and notification-based chats, send SMS, reply through an active notification, browse call history, dial a number, or manage an active call.
 - **Photos:** browse albums and thumbnails and request the original photo on your PC.
 - **Apps and Deck:** open supported phone apps on the PC and run Deck tiles already configured in NectarLink.
