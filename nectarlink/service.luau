@@ -593,7 +593,7 @@ noctalia.state.watch("nl.command", function(raw)
   elseif cmd.action == "open" then
     launch(nil)
   elseif cmd.action == "open_releases" then
-    local url = "https://github.com/thtbee/nectarlink/releases"
+    local url = "https://github.com/thtbee/nectarlink/releases/tag/v0.1.7-nightly.2"
     if not noctalia.runAsync({ "xdg-open", url }) then
       noctalia.notifyError(
         "NectarLink",

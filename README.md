@@ -10,7 +10,7 @@ This version of the plugin uses the official [NectarLink](https://github.com/tht
 
 You need **Noctalia 5.2.0 or later** and an Android phone paired with NectarLink. No custom Android build is required.
 
-1. Install **NectarLink Desktop 0.1.7 or later** from the [official stable releases](https://github.com/thtbee/nectarlink/releases/latest). If the latest stable release is still `v0.1.6`, get the Linux AppImage, `.deb`, or `.rpm` from the [official Canary](https://github.com/thtbee/nectarlink/releases/tag/canary) instead. Start NectarLink, pair your phone, and enable **Local automation API** under **Settings → Connection**. Run NectarLink and Noctalia as the same user.
+1. Install **NectarLink Desktop** from the official [Nightly 2 (`0.1.7-nightly.2`) prerelease](https://github.com/thtbee/nectarlink/releases/tag/v0.1.7-nightly.2). Choose the Linux AppImage, `.deb`, or `.rpm` for x86-64. Start NectarLink, pair your phone, and enable **Local automation API** under **Settings → Connection**. Run NectarLink and Noctalia as the same user.
 2. In Noctalia, open **Settings → Plugins → Plugin Store**, find **NectarLink** in the built-in **community** source, and enable it. These instructions apply to plugin version **1.0.0** and later.
 3. In Noctalia settings, open **Panels**, select your bar, and open **Widgets**. Add the NectarLink widget (`vladikchi/nectarlink:phone`), then click it to open the plugin panel.
 

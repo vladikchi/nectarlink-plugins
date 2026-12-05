@@ -2,7 +2,7 @@
   "setup": {
     "title": "Connect NectarLink",
     "intro": "The plugin connects to the NectarLink desktop app. Full phone controls require local API level 2.",
-    "install": "1. Choose a Linux package from the official releases, then install and start NectarLink.",
+    "install": "1. Choose a Linux package from the release page, then install and start NectarLink.",
     "api": "2. In the application's settings, enable Local automation API.",
     "pair": "3. Add your phone in NectarLink and confirm pairing on both devices.",
     "instructions": "Linux packages",
@@ -44,7 +44,7 @@
     "phone": "Phone",
     "settings": "Plugin settings",
     "open_app": "Open NectarLink",
-    "releases_help": "Open the official NectarLink releases",
+    "releases_help": "Open the official NectarLink release page",
     "refresh": "Refresh",
     "refresh_page": "Refresh section",
     "previous_page": "Previous page",
@@ -283,7 +283,7 @@
     },
     "unsupported": {
       "title": "API feature unavailable",
-      "body": "Use an official NectarLink desktop build with local API level 2. The help button opens the official releases."
+      "body": "Use an official NectarLink desktop build with local API level 2. The help button opens the release page."
     },
     "invalid_response": {
       "title": "Unexpected API response",

@@ -181,7 +181,7 @@ noctalia.runAsync = function(...)
   local argv = ...
   assert(
     argv[1] == "xdg-open"
-      and argv[2] == "https://github.com/thtbee/nectarlink/releases"
+      and argv[2] == "https://github.com/thtbee/nectarlink/releases/tag/v0.1.7-nightly.2"
       and #argv == 2
   )
   launches = launches + 1

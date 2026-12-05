@@ -17,7 +17,7 @@ Check your Android phone's battery from the Noctalia bar. Open the NectarLink pa
 ## Requirements
 
 - Noctalia 5.2.0 or later.
-- Official `nectarlink-desktop` 0.1.7 or later for [local API level 2](https://github.com/thtbee/nectarlink/blob/main/docs/api.md#api-level) on `/v1`. Choose the Linux AppImage, `.deb`, or `.rpm` from the [latest stable release](https://github.com/thtbee/nectarlink/releases/latest), or from the [official Canary](https://github.com/thtbee/nectarlink/releases/tag/canary) if stable is still `v0.1.6`. Desktop `v0.1.6` can still show basic device and activity information.
+- Official `nectarlink-desktop` with [local API level 2](https://github.com/thtbee/nectarlink/blob/main/docs/api.md#api-level) on `/v1`. For Linux x86-64, choose the AppImage, `.deb`, or `.rpm` from the official [Nightly 2 (`0.1.7-nightly.2`) prerelease](https://github.com/thtbee/nectarlink/releases/tag/v0.1.7-nightly.2). Desktop `v0.1.6` can still show basic device and activity information.
 - `xdg-open` on Noctalia's `PATH` for the **Linux packages** button.
 - The official NectarLink Android app paired with Desktop. Available actions depend on the Android app version and the permissions you grant.
 
@@ -73,6 +73,6 @@ Replace `messages` with `home`, `calls`, `photos`, `apps`, `deck`, or `guide` to
 
 - **Network and privacy:** The plugin reads `~/.local/share/Nectarlink/api-token.json` and sends authenticated HTTP requests only to the desktop app at `127.0.0.1`. The desktop app talks to the phone. The plugin does not read pairing keys or the app database. If Noctalia uses an HTTP proxy, add `127.0.0.1` to its `no_proxy` environment variable. The plugin blocks the request rather than sending the token through the proxy.
 - **Files and clipboard:** The plugin doesn't write files directly; its drafts and caches stay in memory. It uses local photo and app previews created by the desktop app. The desktop app handles file transfers and saving requested photos.
-- **Processes:** The plugin runs `nectarlink-desktop` (or the configured executable) when you ask it to open the app, timeline, file picker, or clipboard tool. **Linux packages** opens the official releases through `xdg-open`; the plugin does not download or run an installer. Neither process is launched through a shell.
+- **Processes:** The plugin runs `nectarlink-desktop` (or the configured executable) when you ask it to open the app, timeline, file picker, or clipboard tool. **Linux packages** opens the Nightly 2 release page through `xdg-open`; the plugin does not download or run an installer. Neither process is launched through a shell.
 - **Phone actions:** Action buttons send requests without an extra confirmation from the plugin. Entering or selecting a number doesn't dial it. Turning off Wi-Fi can disconnect your phone. The hotspot control asks you to choose **On** or **Off** because the phone doesn't report its current hotspot state. File and clipboard shortcuts require exactly one paired phone, and it must be online. After a timeout, check your phone or PC before trying again; the plugin does not retry the action automatically.
 - **Messages:** Chats built from notifications aren't a full message history. The app's privacy settings and Android permissions determine what the plugin can read.
