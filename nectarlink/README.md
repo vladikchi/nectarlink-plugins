@@ -1,6 +1,6 @@
 # NectarLink
 
-Check your Android phone's battery from the Noctalia bar. Open the NectarLink panel to read notifications, send SMS, manage calls, browse photos, or mirror your phone's screen.
+NectarLink connects your Android phone and PC for cross-device sync and control. From Noctalia, you can read phone notifications and messages, manage calls, browse photos, share files and clipboard text, and mirror or control your phone. Use the NectarLink bar widget to see your phone's connection and battery status and open the panel.
 
 ![NectarLink panel](screenshot.webp)
 

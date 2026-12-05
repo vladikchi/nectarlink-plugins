@@ -1,6 +1,6 @@
 # NectarLink for Noctalia
 
-Check your Android phone's battery from the Noctalia bar. Open the NectarLink panel to read notifications and recent activity, send SMS, manage calls, browse photos, or launch supported phone apps.
+NectarLink connects your Android phone and PC for cross-device sync and control. This plugin brings that integration to Noctalia: read notifications and messages, manage calls, browse photos, share files and clipboard text, and mirror or control your phone. The bar widget shows your phone's connection and battery status and opens the NectarLink panel.
 
 This version of the plugin uses the official [NectarLink](https://github.com/thtbee/nectarlink) desktop app. Full functionality requires [local API level 2](https://github.com/thtbee/nectarlink/blob/main/docs/api.md#api-level) on `/v1`, introduced in the 0.1.7 release series.
 
